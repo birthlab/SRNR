@@ -6,7 +6,7 @@ This repository accompanies the manuscript **“SRNR: Deep learning-based MRI Su
 
 The study evaluates SRNR using controlled simulation experiments and clinically acquired pediatric brain MRI. In addition to image-similarity measurements, the evaluation includes downstream tissue segmentation and cortical surface reconstruction. Across the reported experiments, networks trained with noisy high-resolution references recover fine anatomical structure and produce super-resolved volumes that closely match high-resolution references.
 
-This repository provides a compact, reproducible simulation demo configured for a training-target noise level of **σ = 0.4**, together with example data, a pretrained checkpoint, inference code, and evaluation scripts.
+This repository provides a compact, reproducible simulation demo configured for a training-target noise level of **σ = 0.4**, together with example data, a pretrained checkpoint, training code, and inference code.
 
 ## Method and Manuscript Figures
 
@@ -33,7 +33,6 @@ The simulation results illustrate that SRNR substantially improves the upsampled
 - Brain-mask-weighted mean squared error
 - Patch-based training and inference with `96 × 96 × 96` voxel blocks
 - NIfTI input and output support
-- Evaluation with MAE, PSNR, and SSIM
 - Pretrained example checkpoint for `σ = 0.4`
 
 ## Repository Structure
@@ -62,16 +61,13 @@ SRNR/
 ├── srnoise/
 │   ├── srnoise_0.4_ep50.h5.xz       # Losslessly compressed pretrained model
 │   └── srnoise_0.4_ep50.mat         # Training and validation loss history
-├── pred/
-│   └── pred-srnoise-0.4/            # Reconstructed NIfTI volumes
-└── plot/
-    ├── 1_compute_metrics_new.py     # Quantitative evaluation
-    └── 2_plot_box_colored.py        # Boxplot generation
+└── pred/
+    └── pred-srnoise-0.4/            # Reconstructed NIfTI volumes
 ```
 
 ## Installation
 
-The recommended environment is derived from `/home/zmy/miniconda3/envs/39tf` and is provided in `environment.yml`. It uses Python 3.9, TensorFlow/Keras 2.6, CUDA Toolkit 11.3, and cuDNN 8.2. It also includes `scikit-image`, which is required by the evaluation script but was absent from the original environment.
+The recommended environment is derived from `/home/zmy/miniconda3/envs/39tf` and is provided in `environment.yml`. It uses Python 3.9, TensorFlow/Keras 2.6, CUDA Toolkit 11.3, and cuDNN 8.2.
 
 Create and activate the environment with:
 
@@ -97,7 +93,7 @@ conda env create -f environment-39tf.yml
 conda activate 39tf
 ```
 
-Use `environment.yml` for a new installation. Use `environment-39tf.yml` when the full historical package set is needed for auditing or exact reproduction. The full snapshot is larger, may take longer to resolve, and does not include `scikit-image`.
+Use `environment.yml` for a new installation. Use `environment-39tf.yml` when the full historical package set is needed for auditing or exact reproduction. The full snapshot is larger and may take longer to resolve.
 
 ## Data Organization
 
@@ -178,33 +174,6 @@ python train.py \
 
 This command performs real forward and backward passes while using much less memory than the full training configuration.
 
-### Evaluate Predictions
-
-Calculate MAE, PSNR, and SSIM for the upsampled inputs and model predictions:
-
-```bash
-python plot/1_compute_metrics_new.py
-```
-
-CSV files are written to `plot/results/`:
-
-```text
-metrics_pred_vs_gt.csv
-metrics_pred_vs_pred0.csv
-summary_pred_vs_gt.csv
-summary_pred_vs_pred0.csv
-```
-
-Files related to `pred-srnoise-0.0` are generated only when a corresponding baseline prediction directory is present.
-
-To generate the boxplot figure:
-
-```bash
-python plot/2_plot_box_colored.py
-```
-
-The figure is saved as `plot/results/fig2.svg`. Use `--add-significance` only when the manuscript-specific significance annotation is appropriate. The plotting ranges are figure-specific and should be adjusted when using a different dataset.
-
 ## Configuration
 
 Training and inference options are available from the command line:
@@ -212,7 +181,6 @@ Training and inference options are available from the command line:
 ```bash
 python train.py --help
 python apply.py --help
-python plot/2_plot_box_colored.py --help
 ```
 
 - Use `--gpu INDEX` to expose one physical GPU.
